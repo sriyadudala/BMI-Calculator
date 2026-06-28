@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioMetrics - Premium BMI & Health Calculator</title>
+    <meta name="description" content="Calculate your BMI, BMR, and daily caloric needs with BioMetrics. Track your weight history, visualize progress, and achieve your health goals with our premium tool.">
+    <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-container">
+        <div class="glow-orb" id="orb-1"></div>
+        <div class="glow-orb" id="orb-2"></div>
+    </div>
+
+    <header class="app-header">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse logo-icon"></i>
+            <span>Bio<span class="highlight">Metrics</span></span>
+        </div>
+        <p class="subtitle">Your Personal Health & Vitality Analytics Hub</p>
+    </header>
+
+    <main class="dashboard-grid">
+        <!-- Input Section -->
+        <section class="card calculator-card">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-sliders"></i> Parameters</h2>
+                <div class="unit-toggle">
+                    <button class="toggle-btn active" id="unit-metric" data-unit="metric">Metric</button>
+                    <button class="toggle-btn" id="unit-imperial" data-unit="imperial">Imperial</button>
+                </div>
+            </div>
+
+            <form id="calculator-form" onsubmit="event.preventDefault();">
+                <!-- Gender Selection -->
+                <div class="input-group">
+                    <label class="input-label">Gender</label>
+                    <div class="gender-selector">
+                        <button type="button" class="gender-btn active" id="gender-male" data-gender="male">
+                            <i class="fa-solid fa-mars"></i> Male
+                        </button>
+                        <button type="button" class="gender-btn" id="gender-female" data-gender="female">
+                            <i class="fa-solid fa-venus"></i> Female
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Age -->
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label" for="input-age">Age (years)</label>
+                        <div class="stepper-input">
+                            <button type="button" class="step-btn" id="age-minus"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" id="input-age" value="25" min="2" max="120" step="1">
+                            <button type="button" class="step-btn" id="age-plus"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Height -->
+                <div class="input-group">
+                    <div class="label-row">
+                        <label class="input-label" for="input-height">Height</label>
+                        <div class="value-display">
+                            <input type="number" id="input-height" value="175" min="50" max="250" step="1">
+                            <span class="unit-label" id="height-unit-label">cm</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Imperial height feet/inches container (initially hidden) -->
+                    <div class="imperial-height-container hidden" id="imperial-height-box">
+                        <div class="stepper-input">
+                            <input type="number" id="input-height-ft" value="5" min="1" max="8" step="1">
+                            <span class="sub-unit-label">ft</span>
+                        </div>
+                        <div class="stepper-input">
+                            <input type="number" id="input-height-in" value="9" min="0" max="11" step="1">
+                            <span class="sub-unit-label">in</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-wrapper" id="height-slider-wrapper">
+                        <input type="range" id="slider-height" min="50" max="250" value="175" class="custom-slider">
+                    </div>
+                </div>
+
+                <!-- Weight -->
+                <div class="input-group">
+                    <div class="label-row">
+                        <label class="input-label" for="input-weight">Weight</label>
+                        <div class="value-display">
+                            <input type="number" id="input-weight" value="70" min="10" max="300" step="0.1">
+                            <span class="unit-label" id="weight-unit-label">kg</span>
+                        </div>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" id="slider-weight" min="10" max="300" value="70" step="0.1" class="custom-slider">
+                    </div>
+                </div>
+
+                <!-- Activity Level (for BMR) -->
+                <div class="input-group">
+                    <label class="input-label" for="input-activity">Activity Level</label>
+                    <div class="custom-select-wrapper">
+                        <select id="input-activity" class="custom-select">
+                            <option value="1.2">Sedentary (Little or no exercise)</option>
+                            <option value="1.375" selected>Lightly Active (Light exercise 1-3 days/week)</option>
+                            <option value="1.55">Moderately Active (Moderate exercise 3-5 days/week)</option>
+                            <option value="1.725">Very Active (Hard exercise 6-7 days/week)</option>
+                            <option value="1.9">Extra Active (Very hard exercise/physical job)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron"></i>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-primary" id="save-reading-btn">
+                        <i class="fa-solid fa-floppy-disk"></i> Log Health Metrics
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Results Dashboard Section -->
+        <section class="results-container">
+            <!-- BMI Dial/Display Card -->
+            <div class="card result-card main-result">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Your Health Report</h2>
+                </div>
+                
+                <div class="result-layout">
+                    <!-- Custom SVG Gauge -->
+                    <div class="gauge-box">
+                        <svg class="bmi-gauge" viewBox="0 0 200 120">
+                            <!-- Gauge background tracks -->
+                            <path class="gauge-track underweight" d="M 20 110 A 80 80 0 0 1 60 41" fill="none" stroke-width="12" stroke-linecap="round"></path>
+                            <path class="gauge-track normal" d="M 62 39 A 80 80 0 0 1 100 30" fill="none" stroke-width="12"></path>
+                            <path class="gauge-track normal-2" d="M 100 30 A 80 80 0 0 1 138 39" fill="none" stroke-width="12"></path>
+                            <path class="gauge-track overweight" d="M 140 41 A 80 80 0 0 1 180 110" fill="none" stroke-width="12" stroke-linecap="round"></path>
+                            
+                            <!-- Gauge needle -->
+                            <g class="gauge-needle-group" id="gauge-needle">
+                                <line class="gauge-needle" x1="100" y1="100" x2="100" y2="35" stroke-width="4" stroke-linecap="round"></line>
+                                <circle class="gauge-center" cx="100" cy="100" r="10"></circle>
+                                <circle class="gauge-center-inner" cx="100" cy="100" r="4"></circle>
+                            </g>
+                        </svg>
+                        <div class="bmi-text-box">
+                            <span class="bmi-number" id="bmi-display">22.9</span>
+                            <span class="bmi-status-label normal" id="bmi-status">Normal</span>
+                        </div>
+                    </div>
+
+                    <!-- BMI Details -->
+                    <div class="bmi-details">
+                        <div class="status-summary">
+                            <h3>BMI: <span class="status-text" id="status-detailed-text">Healthy Weight</span></h3>
+                            <p id="bmi-advice">You are in a great shape! Maintaining a healthy weight reduces the risk of serious health conditions.</p>
+                        </div>
+                        <div class="target-range">
+                            <span class="target-title">Healthy Weight Range for your height:</span>
+                            <span class="target-values" id="healthy-range-display">56.7 kg - 76.2 kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BMI scale labels footer -->
+                <div class="bmi-scale-legend">
+                    <span class="legend-item underweight"><i class="fa-solid fa-circle"></i> Underweight (< 18.5)</span>
+                    <span class="legend-item normal"><i class="fa-solid fa-circle"></i> Normal (18.5 - 24.9)</span>
+                    <span class="legend-item overweight"><i class="fa-solid fa-circle"></i> Overweight (25 - 29.9)</span>
+                    <span class="legend-item obese"><i class="fa-solid fa-circle"></i> Obese (≥ 30)</span>
+                </div>
+            </div>
+
+            <!-- BMR & Caloric Needs Grid -->
+            <div class="health-metrics-grid">
+                <!-- BMR Card -->
+                <div class="card metric-card">
+                    <div class="metric-icon bmr-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3>Basal Metabolic Rate (BMR)</h3>
+                        <div class="metric-value-container">
+                            <span class="metric-value" id="bmr-display">1,620</span>
+                            <span class="metric-unit">kcal/day</span>
+                        </div>
+                        <p class="metric-description">Calories burned at complete rest to maintain vital body functions.</p>
+                    </div>
+                </div>
+
+                <!-- TDEE Card -->
+                <div class="card metric-card">
+                    <div class="metric-icon tdee-icon">
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3>Daily Caloric Needs (TDEE)</h3>
+                        <div class="metric-value-container">
+                            <span class="metric-value" id="tdee-display">2,228</span>
+                            <span class="metric-unit">kcal/day</span>
+                        </div>
+                        <p class="metric-description">Estimated calories needed to maintain current weight based on activity.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- History & Chart Section -->
+        <section class="card history-card full-width">
+            <div class="card-header history-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Analytics & Weight Log</h2>
+                <button type="button" class="btn btn-outline" id="clear-all-btn">
+                    <i class="fa-solid fa-trash-can"></i> Clear All
+                </button>
+            </div>
+
+            <div class="history-grid">
+                <!-- Weight and BMI History Charts -->
+                <div class="chart-container">
+                    <canvas id="historyChart"></canvas>
+                </div>
+
+                <!-- History Entries Log List -->
+                <div class="log-container">
+                    <div class="table-responsive">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Height</th>
+                                    <th>Weight</th>
+                                    <th>BMI</th>
+                                    <th>BMR</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-log-tbody">
+                                <!-- Dynamically populated rows -->
+                                <tr class="empty-row">
+                                    <td colspan="6">No health records logged yet. Use the button above to record metrics.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 BioMetrics Health Solutions. Designed for fitness, tracking, and educational purposes.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
